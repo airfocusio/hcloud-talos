@@ -184,7 +184,7 @@ func HcloudCreateServerFromImage(cl *cluster.Cluster, network *hcloud.Network, p
 		cl.Client.SSHKey.Delete(*cl.Ctx, sshKey)
 	}()
 
-	initImage := "debian-11"
+	initImage := "debian-12"
 	startAfterCreate := false
 	serverRespone, _, err := cl.Client.Server.Create(*cl.Ctx, hcloud.ServerCreateOpts{
 		Name: tmpl.Name,
