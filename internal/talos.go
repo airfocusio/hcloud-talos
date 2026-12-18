@@ -30,41 +30,22 @@ func TalosClientVersion() (string, error) {
 
 func TalosGenConfig(cl *cluster.Cluster, network *hcloud.Network, clusterName string, controlplaneIP net.IP, kubernetesVersion string, withKubespan bool) (string, error) {
 	configPatch, err := utils.RenderTemplate(`
-		[
-			{
-				"op": "add",
-				"path": "/machine/kubelet/nodeIP",
-				"value": {
-					"validSubnets": [
-						"{{ .NetworkIPRange }}"
-					]
-				}
-			},
-			{
-				"op": "add",
-				"path": "/cluster/externalCloudProvider",
-				"value": {
-					"enabled": true,
-					"manifests": []
-				}
-			},
-			{
-				"op": "add",
-				"path": "/machine/systemDiskEncryption",
-				"value": {
-					"ephemeral": {
-						"provider": "luks2",
-						"keys": [
-							{
-								"slot": 0,
-								"nodeID": {}
-							}
-						]
-					}
-				}
-			}
-		]
-	`, map[string]string{
+machine:
+  kubelet:
+    nodeIP:
+      validSubnets:
+        - "{{ .NetworkIPRange }}"
+  systemDiskEncryption:
+    ephemeral:
+      provider: luks2
+      keys:
+        - slot: 0
+          nodeID: {}
+cluster:
+  externalCloudProvider:
+    enabled: true
+    manifests: []
+`, map[string]string{
 		"NetworkIPRange": network.IPRange.String(),
 	})
 	if err != nil {
